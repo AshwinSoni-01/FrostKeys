@@ -97,6 +97,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
 import helium314.keyboard.settings.SettingsActivity2;
+import helium314.keyboard.viettelex.VietTelexHooks;
 import kotlin.Unit;
 
 import java.io.FileDescriptor;
@@ -763,6 +764,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onCreate() {
         sInstance = this;
+        VietTelexHooks.onCreate(this);
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         mRichImm = RichInputMethodManager.getInstance();
@@ -1229,7 +1231,10 @@ public class LatinIME extends InputMethodService implements
         mSubtypeState.onSubtypeChanged(oldSubtype, subtype);
         StatsUtils.onSubtypeChanged(oldSubtype, subtype);
         mRichImm.onSubtypeChanged(subtype);
-        mInputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype),
+        mInputLogic.onSubtypeChanged(
+                VietTelexHooks.combiningSpecForLocale(
+                        SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype),
+                        mRichImm.getCurrentSubtypeLocale()),
                 mSettings.getCurrent());
         loadKeyboard();
         if (hasSuggestionStripView()) {
@@ -1373,7 +1378,11 @@ public class LatinIME extends InputMethodService implements
             // We also tell the input logic about the combining rules for the current
             // subtype, so
             // it can adjust its combiners if needed.
-            mInputLogic.startInput(mRichImm.getCombiningRulesExtraValueOfCurrentSubtype(), currentSettingsValues);
+            mInputLogic.startInput(
+                    VietTelexHooks.combiningSpecForLocale(
+                            mRichImm.getCombiningRulesExtraValueOfCurrentSubtype(),
+                            mRichImm.getCurrentSubtypeLocale()),
+                    currentSettingsValues);
 
             resetDictionaryFacilitatorIfNecessary();
 
@@ -1420,6 +1429,13 @@ public class LatinIME extends InputMethodService implements
                 switcher.saveKeyboardState();
             }
         } else if (restarting) {
+            if (currentSettingsValues.mLocale.getLanguage().equals("vi")) {
+                mInputLogic.startInput(
+                        VietTelexHooks.combiningSpecForLocale(
+                                mRichImm.getCombiningRulesExtraValueOfCurrentSubtype(),
+                                mRichImm.getCurrentSubtypeLocale()),
+                        currentSettingsValues);
+            }
             // TODO: Come up with a more comprehensive way to reset the keyboard layout when
             // a keyboard layout set doesn't get reloaded in this method.
             switcher.resetKeyboardStateToAlphabet(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
@@ -1433,6 +1449,14 @@ public class LatinIME extends InputMethodService implements
         }
         // Set neutral suggestions and show the toolbar if the "Auto show toolbar"
         // setting is enabled.
+        if (isImeSuppressedByHardwareKeyboard() && !restarting
+                && currentSettingsValues.mLocale.getLanguage().equals("vi")) {
+            mInputLogic.startInput(
+                    VietTelexHooks.combiningSpecForLocale(
+                            mRichImm.getCombiningRulesExtraValueOfCurrentSubtype(),
+                            mRichImm.getCurrentSubtypeLocale()),
+                    currentSettingsValues);
+        }
         if (!mHandler.hasPendingResumeSuggestions()) {
             mHandler.cancelUpdateSuggestionStrip();
             setNeutralSuggestionStrip();
@@ -2167,7 +2191,7 @@ public class LatinIME extends InputMethodService implements
      *
      * @param inputTransaction The transaction that has been executed.
      */
-    private void updateStateAfterInputTransaction(final InputTransaction inputTransaction) {
+    public void updateStateAfterInputTransaction(final InputTransaction inputTransaction) {
         Trace.beginSection("LatinIME#updateStateAfterInput");
         try {
             switch (inputTransaction.getRequiredShiftUpdate()) {

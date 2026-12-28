@@ -55,6 +55,7 @@ fun AboutScreen(
         SettingsWithoutKey.VERSION,
         SettingsWithoutKey.PRIVACY_POLICY,
         SettingsWithoutKey.LICENSE,
+        SettingsWithoutKey.THIRD_PARTY_NOTICES,
         SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
@@ -120,6 +121,35 @@ fun createAboutSettings(context: Context) = listOf(
                 intent.data = Links.LICENSE.toUri()
                 intent.action = Intent.ACTION_VIEW
                 ctx.startActivity(intent)
+            },
+            icon = R.drawable.ic_settings_about_license
+        )
+    },
+    Setting(context, SettingsWithoutKey.THIRD_PARTY_NOTICES, R.string.third_party_notices_title, R.string.third_party_notices_summary) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = {
+                val vietTelexLink = "<a href=\"https://github.com/ptrinh/viettelex\">VietTelex</a>"
+                val heliBoardTelexLink = "<a href=\"https://github.com/tecix/HeliBoard-Telex\">tecix/HeliBoard-Telex</a>"
+                val aospDictLink = "<a href=\"https://codeberg.org/Helium314/aosp-dictionaries\">Helium314/aosp-dictionaries</a>"
+                val openSubLink = "<a href=\"http://www.opensubtitles.org/\">http://www.opensubtitles.org/</a>"
+                val message = ctx.getString(
+                    R.string.third_party_notices_message,
+                    vietTelexLink,
+                    heliBoardTelexLink,
+                    aospDictLink,
+                    openSubLink
+                )
+                val builder = AlertDialog.Builder(ctx)
+                    .setIcon(R.drawable.ic_settings_about_license)
+                    .setTitle(R.string.third_party_notices_title)
+                    .setMessage(SpannableStringUtils.fromHtml(message.replace("\n", "<br/>")))
+                    .setPositiveButton(R.string.dialog_close, null)
+                    .create()
+                builder.show()
+                (builder.findViewById<View>(android.R.id.message) as TextView).movementMethod = LinkMovementMethod.getInstance()
             },
             icon = R.drawable.ic_settings_about_license
         )

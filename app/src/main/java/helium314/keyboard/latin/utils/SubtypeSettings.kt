@@ -77,7 +77,7 @@ object SubtypeSettings {
             val match = enabledFromSettings.firstOrNull {
                 !it.isAdditionalSubtype(context.prefs())
                     && it.locale == subtype.locale()
-                    && it.mainLayoutName() == subtype.mainLayoutNameOrQwerty()
+                    && (it.mainLayoutName() ?: SubtypeLocaleUtils.QWERTY) == subtype.mainLayoutNameOrQwerty()
             }
             // the match is done on locale and main layout name, like in loadEnabledSubtypes
             if (match == null || !removeEnabledSubtype(prefs, match)) {

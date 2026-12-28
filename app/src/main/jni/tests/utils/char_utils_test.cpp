@@ -99,6 +99,16 @@ TEST(CharUtilsTest, TestToBaseCodePoint) {
     EXPECT_EQ(0x3042 /* HIRAGANA LETTER A */,
             CharUtils::toBaseCodePoint(0x3042 /* HIRAGANA LETTER A */));
     EXPECT_EQ(0x1F36A /* COOKIE */, CharUtils::toBaseCodePoint(0x1F36A /* COOKIE */));
+    EXPECT_EQ('D', CharUtils::toBaseCodePoint(0x0110 /* Đ */));
+    EXPECT_EQ('d', CharUtils::toBaseCodePoint(0x0111 /* đ */));
+    EXPECT_EQ('A', CharUtils::toBaseCodePoint(0x1EA0 /* Ạ */));
+    EXPECT_EQ('a', CharUtils::toBaseCodePoint(0x1EA1 /* ạ */));
+    EXPECT_EQ('e', CharUtils::toBaseCodePoint(0x1EC7 /* ệ */));
+    EXPECT_EQ('i', CharUtils::toBaseCodePoint(0x1ECB /* ị */));
+    EXPECT_EQ('o', CharUtils::toBaseCodePoint(0x1ED9 /* ộ */));
+    EXPECT_EQ('u', CharUtils::toBaseCodePoint(0x1EE5 /* ụ */));
+    EXPECT_EQ('Y', CharUtils::toBaseCodePoint(0x1EF8 /* Ỹ */));
+    EXPECT_EQ('y', CharUtils::toBaseCodePoint(0x1EF9 /* ỹ */));
 }
 
 TEST(CharUtilsTest, TestIsIntentionalOmissionCodePoint) {

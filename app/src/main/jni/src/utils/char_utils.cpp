@@ -1117,8 +1117,8 @@ static int compare_pair_capital(const void *a, const void *b) {
           // TODO: Check if it's really acceptable to consider ø a diacritical variant of o
     /* U+0100 */ 0x0041, 0x0061, 0x0041, 0x0061, 0x0041, 0x0061, 0x0043, 0x0063,
     /* U+0108 */ 0x0043, 0x0063, 0x0043, 0x0063, 0x0043, 0x0063, 0x0044, 0x0064,
-    /* U+0110 */ 0x0046, 0x0064, 0x0045, 0x0065, 0x0045, 0x0065, 0x0045, 0x0065,
-        // U+0110: Manually changed from 0110 to 0046
+    /* U+0110 */ 0x0044, 0x0064, 0x0045, 0x0065, 0x0045, 0x0065, 0x0045, 0x0065,
+        // U+0110: Fixed from 0046 ('F') to 0044 ('D') for Vietnamese Đ
         // U+0111: Manually changed from 0111 to 0064
     /* U+0118 */ 0x0045, 0x0065, 0x0045, 0x0065, 0x0047, 0x0067, 0x0047, 0x0067,
     /* U+0120 */ 0x0047, 0x0067, 0x0047, 0x0067, 0x0048, 0x0068, 0x0126, 0x0127,
@@ -1281,6 +1281,22 @@ static int compare_pair_capital(const void *a, const void *b) {
     /* U+04E8 */ 0x04E8, 0x04E9, 0x04E8, 0x04E9, 0x042D, 0x044D, 0x0423, 0x0443,
     /* U+04F0 */ 0x0423, 0x0443, 0x0423, 0x0443, 0x0427, 0x0447, 0x04F6, 0x04F7,
     /* U+04F8 */ 0x042B, 0x044B, 0x04FA, 0x04FB, 0x04FC, 0x04FD, 0x04FE, 0x04FF,
+};
+
+// Vietnamese Latin Extended Additional (U+1EA0..U+1EF9) mapped to base ASCII letters.
+const unsigned char CharUtils::VIET_BASE_CHARS[VIET_BASE_CHARS_SIZE] = {
+    /* U+1EA0..U+1EA7 */ 'A', 'a', 'A', 'a', 'A', 'a', 'A', 'a',
+    /* U+1EA8..U+1EAF */ 'A', 'a', 'A', 'a', 'A', 'a', 'A', 'a',
+    /* U+1EB0..U+1EB7 */ 'A', 'a', 'A', 'a', 'A', 'a', 'A', 'a',
+    /* U+1EB8..U+1EBF */ 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e',
+    /* U+1EC0..U+1EC7 */ 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e',
+    /* U+1EC8..U+1ECF */ 'I', 'i', 'I', 'i', 'O', 'o', 'O', 'o',
+    /* U+1ED0..U+1ED7 */ 'O', 'o', 'O', 'o', 'O', 'o', 'O', 'o',
+    /* U+1ED8..U+1EDF */ 'O', 'o', 'O', 'o', 'O', 'o', 'O', 'o',
+    /* U+1EE0..U+1EE7 */ 'O', 'o', 'O', 'o', 'U', 'u', 'U', 'u',
+    /* U+1EE8..U+1EEF */ 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u',
+    /* U+1EF0..U+1EF7 */ 'U', 'u', 'Y', 'y', 'Y', 'y', 'Y', 'y',
+    /* U+1EF8..U+1EF9 */ 'Y', 'y',
 };
 
 /* static */ const std::vector<int> CharUtils::EMPTY_STRING(1 /* size */, '\0' /* value */);

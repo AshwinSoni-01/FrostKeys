@@ -182,6 +182,9 @@ As a derivative work, FrostKeys is licensed under the **GNU General Public Licen
 - **HeliBoard Team:** For the industry-leading open-source foundation.
 - **NGI Mobifree Fund:** Funding provided to the original HeliBoard project through [NLnet](https://nlnet.nl).
 - **AOSP / OpenBoard:** The ancestors of this project.
+- **Vietnamese Telex (`:viettelex-core`):** Adapted from [VietTelex](https://github.com/ptrinh/viettelex), Copyright (c) 2026 Phil Trinh ([MIT License](viettelex-core/LICENSE)).
+- **HeliBoard Telex Integration:** Glue layer adapted from [tecix/HeliBoard-Telex](https://github.com/tecix/HeliBoard-Telex) (GPL-3.0-only).
+- **Vietnamese Dictionary & Lexicon:** `main_vi.dict` from [Helium314/aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries) (Leipzig Corpora Collection, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); `vnlexicon.bin` and derived tables from VietTelex ([CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0)). Full attributions in [`viettelex-core/THIRD_PARTY_NOTICES.md`](viettelex-core/THIRD_PARTY_NOTICES.md).
 
 ---
 

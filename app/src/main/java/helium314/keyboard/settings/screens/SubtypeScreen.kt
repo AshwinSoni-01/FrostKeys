@@ -98,6 +98,7 @@ import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.layoutFilePicker
 import helium314.keyboard.settings.layoutIntent
 import helium314.keyboard.settings.GetIconOrEmpty
+import helium314.keyboard.viettelex.VietnameseSubtypeSettings
 import java.util.Locale
 
 @Composable
@@ -237,6 +238,7 @@ fun SubtypeScreen(
                         }
                     }
                 }
+                VietnameseSubtypeSettings(currentSubtype.locale)
                 HorizontalDivider()
                 Text(
                     stringResource(R.string.settings_screen_secondary_layouts),

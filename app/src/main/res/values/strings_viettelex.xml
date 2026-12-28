@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="settings_category_vietnamese_telex">Vietnamese Telex</string>
+    <string name="vn_beta_badge">BETA</string>
+    <string name="vn_tone_style_title">Tone mark placement</string>
+    <string name="vn_tone_style_summary">Choose where tone marks are placed on open oa, oe, and uy syllables</string>
+    <string name="vn_tone_style_modern">Modern (hoà, khoẻ, thuý)</string>
+    <string name="vn_tone_style_modern_desc">Default — matches Gboard and modern orthography (tone on the second vowel: hoà, khoẻ, thuý)</string>
+    <string name="vn_tone_style_traditional">Traditional (hòa, khỏe, thúy)</string>
+    <string name="vn_tone_style_traditional_desc">Classic style used in older publications (tone on the first vowel: hòa, khỏe, thúy)</string>
+    <string name="vn_simple_telex_title">Simple Telex (keep standalone w)</string>
+    <string name="vn_simple_telex_summary">On (Gboard default): \"w\" stays literal for English words like \"web\"; type \"uw\" for \"ư\". Off (UniKey/Telex-2): standalone \"w\" becomes \"ư\".</string>
+    <string name="vn_free_marking_title">Free tone marking</string>
+    <string name="vn_free_marking_summary">Allow typing tone and diacritic keys anywhere in the syllable (for example, \"thuongw\" or \"thuowng\" both produce \"thương\").</string>
+    <string name="vn_contextual_english_title">Contextual English recognition</string>
+    <string name="vn_contextual_english_summary">Detect English phrases and automatically restore earlier words that received unintended Vietnamese accents (for example, \"his car is very fast\").</string>
+    <string name="vn_auto_restore_title">Auto-restore English words</string>
+    <string name="vn_auto_restore_summary">Revert to original ASCII keystrokes when finishing an English word or invalid Vietnamese syllable (for example, \"coffee\", \"text\").</string>
+    <string name="vn_live_spell_check_title">Live spell check</string>
+    <string name="vn_live_spell_check_summary">Stop applying Telex accents while typing as soon as the letters cannot form a valid Vietnamese syllable.</string>
+    <string name="vn_re_edit_words_title">Re-edit typed words</string>
+    <string name="vn_re_edit_words_summary">Allow backspacing or typing a tone key right after a completed word to add or change diacritics.</string>
+    <string name="vn_auto_fix_adjacent_title">Adjacent key typo suggestions</string>
+    <string name="vn_auto_fix_adjacent_summary">Suggest likely Vietnamese words in the suggestion bar when nearby keys are tapped accidentally (for example, \"bnaj\" → \"bạn\").</string>
+    <string name="third_party_notices_title">Third-party notices &amp; credits</string>
+    <string name="third_party_notices_summary">Open-source attributions for Vietnamese Telex and dictionaries</string>
+    <string name="third_party_notices_message">Vietnamese Telex engine (viettelex-core) is adapted from %1$s, Copyright (c) 2026 Phil Trinh, MIT License.\n\nAndroid/HeliBoard integration glue is adapted from %2$s (GPL-3.0-only).\n\nVietnamese dictionary (main_vi.dict) is from %3$s (Leipzig Corpora Collection), licensed under CC BY 4.0.\n\nVietnamese syllable lexicon (vnlexicon.bin) and derived frequency tables are licensed under CC BY-SA 4.0, derived from Vietnamese Wikipedia/Wikisource/Wikibooks/Wikivoyage/Wikiquote (CC BY-SA 4.0), Tatoeba (CC BY 2.0 FR), OpenSubtitles (%4$s, Lison &amp; Tiedemann 2016), FineWeb-2 (ODC-By 1.0), hermitdave/FrequencyWords (CC BY-SA 4.0), Google Books Ngram via orgtre (CC BY 3.0), and wikipedia-word-frequency (MIT, Ilya Semenov).</string>
+</resources>

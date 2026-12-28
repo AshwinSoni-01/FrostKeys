@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="settings_category_vietnamese_telex">Gõ Tiếng Việt (Telex)</string>
+    <string name="vn_beta_badge">BETA</string>
+    <string name="vn_tone_style_title">Vị trí đặt dấu thanh</string>
+    <string name="vn_tone_style_summary">Chọn kiểu đặt dấu cho các vần mở oa, oe, uy</string>
+    <string name="vn_tone_style_modern">Kiểu mới (hoà, khoẻ, thuý)</string>
+    <string name="vn_tone_style_modern_desc">Mặc định — giống Gboard và chuẩn giáo dục mới (đặt dấu ở nguyên âm thứ hai: hoà, khoẻ, thuý)</string>
+    <string name="vn_tone_style_traditional">Kiểu cũ (hòa, khỏe, thúy)</string>
+    <string name="vn_tone_style_traditional_desc">Kiểu truyền thống dùng trong văn bản cũ (đặt dấu ở nguyên âm đầu: hòa, khỏe, thúy)</string>
+    <string name="vn_simple_telex_title">Telex đơn giản (giữ nguyên w)</string>
+    <string name="vn_simple_telex_summary">Bật (mặc định Gboard): phím \"w\" giữ nguyên cho từ tiếng Anh như \"web\"; gõ \"uw\" để ra \"ư\". Tắt (UniKey/Telex-2): \"w\" đứng riêng tự chuyển thành \"ư\".</string>
+    <string name="vn_free_marking_title">Bỏ dấu tự do</string>
+    <string name="vn_free_marking_summary">Cho phép gõ phím dấu ở bất kỳ vị trí nào trong âm tiết (vd: \"thuongw\" hoặc \"thuowng\" đều ra \"thương\").</string>
+    <string name="vn_contextual_english_title">Nhận diện ngữ cảnh tiếng Anh</string>
+    <string name="vn_contextual_english_summary">Tự nhận diện câu tiếng Anh để hạn chế bỏ dấu nhầm và sửa ngược các từ trước đó (vd: \"his car is very fast\").</string>
+    <string name="vn_auto_restore_title">Tự khôi phục từ Tiếng Anh</string>
+    <string name="vn_auto_restore_summary">Tự trả về chuỗi phím gốc cho từ tiếng Anh hoặc âm tiết không hợp lệ khi kết thúc từ (vd: \"coffee\", \"text\").</string>
+    <string name="vn_live_spell_check_title">Kiểm tra chính tả khi gõ</string>
+    <string name="vn_live_spell_check_summary">Ngăn ghép dấu Telex ngay khi đang gõ nếu tạo ra âm tiết tiếng Việt không hợp lệ.</string>
+    <string name="vn_re_edit_words_title">Sửa dấu từ đã gõ</string>
+    <string name="vn_re_edit_words_summary">Cho phép xóa lùi hoặc gõ phím dấu ngay sau từ đã gõ xong để thêm/sửa dấu.</string>
+    <string name="vn_auto_fix_adjacent_title">Gợi ý sửa lỗi chạm trượt</string>
+    <string name="vn_auto_fix_adjacent_summary">Đề xuất từ đúng trên thanh gợi ý khi bấm nhầm phím kề cạnh (vd: \"bnaj\" → \"bạn\").</string>
+    <string name="third_party_notices_title">Ghi công &amp; giấy phép bên thứ ba</string>
+    <string name="third_party_notices_summary">Thông tin bản quyền mã nguồn mở cho Tiếng Việt Telex và từ điển</string>
+</resources>

@@ -18,6 +18,7 @@ import helium314.keyboard.latin.common.InputPointers;
 import helium314.keyboard.latin.common.StringUtils;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.define.DecoderSpecificConstants;
+import helium314.keyboard.viettelex.VietTelexCombiner;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,6 +53,7 @@ public final class WordComposer {
     // TODO: this should be done in a comprehensive way by the User History feature instead of
     // as an ad-hockery here.
     private String mRejectedBatchModeSuggestion;
+    private String mVietTelexRawKeystrokes;
 
     // Cache these values for performance
     private CharSequence mTypedWordCache;
@@ -110,6 +112,7 @@ public final class WordComposer {
         mIsResumed = false;
         mIsBatchMode = false;
         mRejectedBatchModeSuggestion = null;
+        mVietTelexRawKeystrokes = null;
         refreshTypedWordCache();
         mCursorPositionWithinWord = 0;
     }
@@ -122,6 +125,62 @@ public final class WordComposer {
         // should not be necessary after setting mCursorPositionWithinWord at the end of reset, but still better not crash
         if (mCursorPositionWithinWord < 0) mCursorPositionWithinWord = 0;
         else if (mCursorPositionWithinWord > mCodePointSize) mCursorPositionWithinWord = mCodePointSize;
+        if (hasVietTelexCombiner()) {
+            mVietTelexRawKeystrokes = mCombinerChain.getVietTelexCombiner().getRawKeystrokes();
+            recountCaseFromTypedWord();
+        }
+    }
+
+    private void recountCaseFromTypedWord() {
+        int caps = 0;
+        int digits = 0;
+        boolean onlyFirstCap = false;
+        int idx = 0;
+        final int len = mTypedWordCache.length();
+        for (int i = 0; i < len; ) {
+            final int cp = Character.codePointAt(mTypedWordCache, i);
+            final boolean isUpper = Character.isUpperCase(cp);
+            if (idx == 0) {
+                onlyFirstCap = isUpper;
+            } else if (isUpper) {
+                onlyFirstCap = false;
+            }
+            if (isUpper) caps++;
+            if (Character.isDigit(cp)) digits++;
+            i += Character.charCount(cp);
+            idx++;
+        }
+        mCapsCount = caps;
+        mDigitsCount = digits;
+        mIsOnlyFirstCharCapitalized = onlyFirstCap;
+    }
+
+    public boolean hasVietTelexCombiner() {
+        return mCombinerChain != null && mCombinerChain.getVietTelexCombiner() != null;
+    }
+
+    public VietTelexCombiner getVietTelexCombiner() {
+        return mCombinerChain != null ? mCombinerChain.getVietTelexCombiner() : null;
+    }
+
+    public String getVietTelexRawKeystrokes() {
+        return mVietTelexRawKeystrokes;
+    }
+
+    public void syncVietTelexState(final boolean refreshCache, final boolean moveCursorToEnd) {
+        if (mCombinerChain == null) return;
+        mCombinerChain.refreshStateFeedback();
+        if (refreshCache) {
+            refreshTypedWordCache();
+        } else {
+            mTypedWordCache = mCombinerChain.getComposingWordWithCombiningFeedback();
+            mCodePointSize = Character.codePointCount(mTypedWordCache, 0, mTypedWordCache.length());
+            mVietTelexRawKeystrokes = hasVietTelexCombiner() ? mCombinerChain.getVietTelexCombiner().getRawKeystrokes() : null;
+            recountCaseFromTypedWord();
+        }
+        if (moveCursorToEnd) {
+            mCursorPositionWithinWord = mCodePointSize;
+        }
     }
 
     /**
@@ -186,7 +245,7 @@ public final class WordComposer {
         if (0 == mCodePointSize) {
             mIsOnlyFirstCharCapitalized = false;
         }
-        if (KeyCode.DELETE != event.getKeyCode()) {
+        if (KeyCode.DELETE != event.getKeyCode() && !hasVietTelexCombiner()) {
             if (newIndex < MAX_WORD_LENGTH) {
                 // In the batch input mode, the {@code mInputPointers} holds batch input points and
                 // shouldn't be overridden by the "typed key" coordinates
@@ -204,12 +263,20 @@ public final class WordComposer {
             }
             if (Character.isUpperCase(primaryCode)) mCapsCount++;
             if (Character.isDigit(primaryCode)) mDigitsCount++;
+        } else if (KeyCode.DELETE != event.getKeyCode() && !mIsBatchMode && mCodePointSize > 0) {
+            final int pointerIndex = mCodePointSize - 1;
+            if (pointerIndex < MAX_WORD_LENGTH) {
+                mInputPointers.addPointerAt(pointerIndex, keyX, keyY, 0, 0);
+            }
         }
         mAutoCorrection = null;
     }
 
     public void setCursorPositionWithinWord(final int posWithinWord) {
         mCursorPositionWithinWord = posWithinWord;
+        if (hasVietTelexCombiner()) {
+            mCombinerChain.getVietTelexCombiner().setCursorAtWordEnd(posWithinWord == mCodePointSize);
+        }
         // TODO: compute where that puts us inside the events
     }
 
@@ -260,6 +327,9 @@ public final class WordComposer {
             return false;
         }
         mCursorPositionWithinWord = cursorPos;
+        if (hasVietTelexCombiner()) {
+            mCombinerChain.getVietTelexCombiner().setCursorAtWordEnd(cursorPos == mCodePointSize);
+        }
         mCombinerChain.applyProcessedEvent(mCombinerChain.processEvent(
                 mEvents, Event.createCursorMovedEvent(cursorPos)));
         return true;
@@ -273,6 +343,11 @@ public final class WordComposer {
     public void setBatchInputWord(final String word) {
         reset();
         mIsBatchMode = true;
+        if (hasVietTelexCombiner()) {
+            mCombinerChain.getVietTelexCombiner().resumeWord(word);
+            syncVietTelexState(true, true);
+            return;
+        }
         final int length = word.length();
         for (int i = 0; i < length; i = Character.offsetByCodePoints(word, i, 1)) {
             final int codePoint = Character.codePointAt(word, i);
@@ -292,6 +367,18 @@ public final class WordComposer {
     public void setComposingWord(final int[] codePoints, final int[] coordinates) {
         reset();
         final int length = codePoints.length;
+        if (hasVietTelexCombiner()) {
+            final String word = new String(codePoints, 0, length);
+            mCombinerChain.getVietTelexCombiner().resumeWord(word);
+            for (int i = 0; i < length && i < MAX_WORD_LENGTH; ++i) {
+                mInputPointers.addPointerAt(i,
+                        CoordinateUtils.xFromArray(coordinates, i),
+                        CoordinateUtils.yFromArray(coordinates, i), 0, 0);
+            }
+            syncVietTelexState(true, true);
+            mIsResumed = true;
+            return;
+        }
         for (int i = 0; i < length; ++i) {
             final Event processedEvent =
                     processEvent(Event.createEventForCodePointFromAlreadyTypedText(codePoints[i],
@@ -449,6 +536,7 @@ public final class WordComposer {
         mCursorPositionWithinWord = 0;
         mIsResumed = false;
         mRejectedBatchModeSuggestion = null;
+        mVietTelexRawKeystrokes = null;
         return lastComposedWord;
     }
 
