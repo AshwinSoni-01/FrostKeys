@@ -85,12 +85,15 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
 
         if (event.isHandled) {
-            inputLogic.onCodeInput(
+            val inputTransaction = inputLogic.onCodeInput(
                 settings.current, event,
                 keyboardSwitcher.getKeyboardShiftMode(), // TODO: this is not necessarily correct for a hardware keyboard right now
                 keyboardSwitcher.getCurrentKeyboardScript(),
                 latinIME.mHandler
             )
+            if (settings.current.mLocale.language == "vi") {
+                latinIME.updateStateAfterInputTransaction(inputTransaction)
+            }
             return true
         }
         return false

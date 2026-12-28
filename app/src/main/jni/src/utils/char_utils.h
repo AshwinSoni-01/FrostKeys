@@ -64,8 +64,11 @@ class CharUtils {
     }
 
     static AK_FORCE_INLINE int toBaseCodePoint(int c) {
-        if (c < BASE_CHARS_SIZE) {
+        if (c >= 0 && c < BASE_CHARS_SIZE) {
             return static_cast<int>(BASE_CHARS[c]);
+        }
+        if (c >= VIET_BASE_CHARS_START && c < VIET_BASE_CHARS_START + VIET_BASE_CHARS_SIZE) {
+            return static_cast<int>(VIET_BASE_CHARS[c - VIET_BASE_CHARS_START]);
         }
         return c;
     }
@@ -126,6 +129,9 @@ class CharUtils {
      */
     static const int BASE_CHARS_SIZE = 0x0500;
     static const unsigned short BASE_CHARS[BASE_CHARS_SIZE];
+    static const int VIET_BASE_CHARS_START = 0x1EA0;
+    static const int VIET_BASE_CHARS_SIZE = 0x1EFA - 0x1EA0;
+    static const unsigned char VIET_BASE_CHARS[VIET_BASE_CHARS_SIZE];
 
     static AK_FORCE_INLINE bool isAscii(int c) {
         return isascii(c) != 0;

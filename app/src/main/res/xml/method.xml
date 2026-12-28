@@ -1289,7 +1289,7 @@
         android:imeSubtypeLocale="vi"
         android:languageTag="vi"
         android:imeSubtypeMode="keyboard"
-        android:imeSubtypeExtraValue="AsciiCapable,EmojiCapable"
+        android:imeSubtypeExtraValue="CombiningRules=viet_telex,AsciiCapable,EmojiCapable"
         android:isAsciiCapable="true"
     />
     <subtype android:icon="@drawable/ic_ime_switcher"

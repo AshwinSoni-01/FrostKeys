@@ -9,6 +9,8 @@ package helium314.keyboard.event
 import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.viettelex.VietTelexCombiner
+import helium314.keyboard.viettelex.VietTelexHooks
 import java.util.*
 
 /**
@@ -43,6 +45,15 @@ class CombinerChain(initialText: String, combiningSpec: String) {
             mCombiners.add(HangulCombiner())
         else if (combiningSpec == "bn_khipro")
             mCombiners.add(BnKhiproCombiner())
+        else if (combiningSpec == VietTelexHooks.COMBINING_SPEC)
+            mCombiners.add(VietTelexCombiner())
+    }
+
+    val vietTelexCombiner: VietTelexCombiner?
+        get() = mCombiners.firstOrNull { it is VietTelexCombiner } as? VietTelexCombiner
+
+    fun refreshStateFeedback() {
+        updateStateFeedback()
     }
 
     fun reset() {
@@ -99,6 +110,10 @@ class CombinerChain(initialText: String, combiningSpec: String) {
             } else {
                 val textToCommit = event.textToCommit
                 if (!TextUtils.isEmpty(textToCommit)) {
+                    if (mStateFeedback.isNotEmpty()) {
+                        mCombinedText.append(mStateFeedback)
+                        for (c in mCombiners) c.reset()
+                    }
                     mCombinedText.append(textToCommit)
                 }
             }

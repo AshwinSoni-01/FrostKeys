@@ -25,6 +25,7 @@ import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.latin.utils.AutoCorrectionUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SuggestionResults
+import helium314.keyboard.viettelex.VietTelexHooks
 import java.util.Locale
 import kotlin.math.min
 
@@ -89,6 +90,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val typedWordFirstOccurrenceWordInfo = suggestionsContainer.firstOrNull { it.mWord == capitalizedTypedWord }
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
+        VietTelexHooks.addSuggestions(wordComposer, capitalizedTypedWord, suggestionsContainer, mDictionaryFacilitator.mainLocale)
 
         val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
             trailingSingleQuotesCount,
@@ -226,6 +228,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 // Score is too low for autocorrect
                 // todo: maybe also do something here depending on ngram context?
                 return true to false
+            }
+            // Prevent a secondary non-Vietnamese dictionary (e.g. en_US) from autocorrecting
+            // accented Vietnamese words when Vietnamese is the primary or active locale.
+            val activeLocale = mDictionaryFacilitator.currentLocale
+            val mainLocale = mDictionaryFacilitator.mainLocale
+            if ((activeLocale.language == "vi" || mainLocale.language == "vi")
+                && VietTelexHooks.hasVietnameseDiacritics(typedWordString)
+                && firstSuggestion.mSourceDict.mLocale?.language != "vi"
+            ) {
+                return false to false
             }
             // We have a high score, so we need to check if this suggestion is in the correct
             // form to allow auto-correcting to it in this language. For details of how this

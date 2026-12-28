@@ -112,10 +112,9 @@ object ScriptUtils {
             SCRIPT_LATIN ->
                 // Our supported latin script dictionaries (EFIGS) at the moment only include
                 // characters in the C0, C1, Latin Extended A and B, IPA extensions unicode
-                // blocks. As it happens, those are back-to-back in the code range 0x40 to 0x2AF,
-                // so the below is a very efficient way to test for it. As for the 0-0x3F, it's
-                // excluded from isLetter anyway.
-                codePoint <= 0x2AF && Character.isLetter(codePoint)
+                // blocks (0x40..0x2AF). Vietnamese precomposed vowels also use Latin Extended
+                // Additional (0x1EA0..0x1EF9).
+                (codePoint <= 0x2AF || codePoint in 0x1EA0..0x1EF9) && Character.isLetter(codePoint)
             SCRIPT_MALAYALAM ->
                 // Malayalam unicode block is U+0D00..U+0D7F
                 codePoint in 0xD00..0xD7F

@@ -65,6 +65,7 @@ import helium314.keyboard.latin.utils.StatsUtils;
 import helium314.keyboard.latin.utils.TextPlacement;
 import helium314.keyboard.latin.utils.TextRange;
 import helium314.keyboard.latin.utils.TimestampKt;
+import helium314.keyboard.viettelex.VietTelexHooks;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -179,6 +180,7 @@ public final class InputLogic {
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode());
         }
         mWordComposer.restartCombining(combiningSpec);
+        VietTelexHooks.resetContext(mWordComposer);
         resetComposingState(true /* alsoResetLastComposedWord */);
         mDeleteCount = 0;
         mSpaceState = SpaceState.NONE;
@@ -510,6 +512,17 @@ public final class InputLogic {
             final String currentKeyboardScript, final LatinIME.UIHandler handler) {
         mWordBeingCorrectedByCursor = null;
         mJustRevertedACommit = false;
+        mConnection.beginBatchEdit();
+        final int vtAction = VietTelexHooks.beforeCodeInput(mWordComposer, mConnection, mSpaceState, settingsValues, event);
+        if (vtAction == VietTelexHooks.ACTION_UNLEARN_AND_RESET) {
+            unlearnWord(mWordComposer.getTypedWord(), settingsValues, Constants.EVENT_BACKSPACE);
+            resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), true);
+        } else if (vtAction == VietTelexHooks.ACTION_RESET) {
+            resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), false);
+        } else if (vtAction == VietTelexHooks.ACTION_COMMIT_TYPED) {
+            commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR);
+        }
+        final boolean vtWasComposing = mWordComposer.isComposingWord();
         final Event processedEvent = mWordComposer.processEvent(event);
         final InputTransaction inputTransaction = new InputTransaction(settingsValues,
                 processedEvent, SystemClock.uptimeMillis(), mSpaceState,
@@ -519,8 +532,11 @@ public final class InputLogic {
             mDeleteCount = 0;
         }
         mLastKeyTime = inputTransaction.getTimestamp();
-        mConnection.beginBatchEdit();
-        if (!mWordComposer.isComposingWord()) {
+        if (vtWasComposing && !mWordComposer.isComposingWord()
+                && mWordComposer.hasVietTelexCombiner()
+                && processedEvent.getKeyCode() == KeyCode.DELETE) {
+            mIsAutoCorrectionIndicatorOn = false;
+        } else if (!mWordComposer.isComposingWord()) {
             // TODO: is this useful? It doesn't look like it should be done here, but rather
             // after
             // a word is committed.
@@ -757,23 +773,44 @@ public final class InputLogic {
             mConnection.commitText(textToCommit, 1);
             inputTransaction.setDidAffectContents();
         }
+        final boolean isVietTelex = mWordComposer.hasVietTelexCombiner();
         if (mWordComposer.isComposingWord()) {
-            // Khipro auto-space after suggestion: when user picks a suggestion and starts
-            // composing the next word,
-            // insert space automatically, but skip it if the next character is punctuation
-            // (. , ; : ! ?) or word connector.
+            // Khipro / VietTelex auto-space after suggestion: when user picks a suggestion and starts
+            // composing the next word, insert space automatically, but skip it if the next character
+            // is punctuation (. , ; : ! ?) or word connector.
             final int codePoint = event.getCodePoint();
             final SettingsValues settingsValues = inputTransaction.getSettingsValues();
+            if (isVietTelex) {
+                mWordComposer.unsetBatchMode();
+            }
             if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
-                    && "bn_khipro".equals(mWordComposer.getCombiningSpec())
+                    && ("bn_khipro".equals(mWordComposer.getCombiningSpec()) || isVietTelex)
                     && !settingsValues.isWordConnector(codePoint)
                     && !settingsValues.isUsuallyFollowedBySpace(codePoint)) {
                 insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
                 mSpaceState = SpaceState.NONE;
+            } else if (isVietTelex) {
+                mSpaceState = SpaceState.NONE;
+            }
+            if (isVietTelex && mWordComposer.isSingleLetter() && event.getKeyCode() != KeyCode.DELETE) {
+                mWordComposer.setCapitalizedModeAtStartComposingTime(inputTransaction.getShiftState());
             }
             setComposingTextInternal(mWordComposer.getTypedWord(), 1);
             inputTransaction.setDidAffectContents();
             inputTransaction.setRequiresUpdateSuggestions();
+            if (isVietTelex && event.getKeyCode() == KeyCode.DELETE) {
+                mDeleteCount++;
+                StatsUtils.onBackspacePressed(1);
+                inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+            }
+        } else if (isVietTelex && event.getKeyCode() == KeyCode.DELETE) {
+            mConnection.commitText("", 1);
+            mSpaceState = SpaceState.NONE;
+            mDeleteCount++;
+            StatsUtils.onBackspacePressed(1);
+            inputTransaction.setDidAffectContents();
+            inputTransaction.setRequiresUpdateSuggestions();
+            inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         }
     }
 
@@ -1320,6 +1357,7 @@ public final class InputLogic {
         }
         // isComposingWord() may have changed since we stored wasComposing
         if (mWordComposer.isComposingWord()) {
+            VietTelexHooks.finishBoundary(mWordComposer);
             if (settingsValues.mAutoCorrectEnabled && !isInlineEmojiSearchAction()) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
@@ -1374,6 +1412,7 @@ public final class InputLogic {
 
             if (!shouldAvoidSendingCode) {
                 mConnection.commitCodePoint(codePoint);
+                VietTelexHooks.noteBoundaryCharacter(mWordComposer, codePoint, mConnection);
             }
         } else {
             if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
@@ -1411,6 +1450,7 @@ public final class InputLogic {
             enterInlineEmojiSearchIfNeeded(codePoint, settingsValues);
 
             mConnection.commitCodePoint(codePoint);
+            VietTelexHooks.noteBoundaryCharacter(mWordComposer, codePoint, mConnection);
 
             if (isInlineEmojiSearchAction()) {
                 inputTransaction.setRequiresUpdateSuggestions();
@@ -1645,6 +1685,11 @@ public final class InputLogic {
             } else if (inputTransaction.getSettingsValues().needsToLookupSuggestions()
                     && inputTransaction.getSettingsValues().mSpacingAndPunctuations.mCurrentLanguageHasSpaces) {
                 restartSuggestionsOnWordTouchedByCursor(inputTransaction.getSettingsValues(), currentKeyboardScript);
+            } else {
+                final String reopened = VietTelexHooks.reopenAfterDelete(mWordComposer, mConnection);
+                if (reopened != null) {
+                    setComposingTextInternal(reopened, 1);
+                }
             }
         }
     }
@@ -2422,6 +2467,7 @@ public final class InputLogic {
     private void resetEntireInputState(final int newSelStart, final int newSelEnd,
             final boolean clearSuggestionStrip) {
         final boolean shouldFinishComposition = mWordComposer.isComposingWord();
+        VietTelexHooks.resetContext(mWordComposer);
         resetComposingState(true /* alsoResetLastComposedWord */);
         if (clearSuggestionStrip) {
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
@@ -2667,6 +2713,7 @@ public final class InputLogic {
     public void commitTyped(final SettingsValues settingsValues, final String separatorString) {
         if (!mWordComposer.isComposingWord())
             return;
+        VietTelexHooks.finishBoundary(mWordComposer);
         final String typedWord = mWordComposer.getTypedWord();
         if (typedWord.length() > 0) {
             final boolean isBatchMode = mWordComposer.isBatchMode();
@@ -2719,8 +2766,11 @@ public final class InputLogic {
             performUpdateSuggestionStripSync(settingsValues, SuggestedWords.INPUT_STYLE_TYPING);
         }
         final SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
+        VietTelexHooks.finishBoundary(mWordComposer);
+        final SuggestedWordInfo effectiveAutoCorrection = mWordComposer.hasVietTelexCombiner()
+                ? mWordComposer.getAutoCorrectionOrNull() : autoCorrectionOrNull;
         final String typedWord = mWordComposer.getTypedWord();
-        final String stringToCommit = (autoCorrectionOrNull != null) ? autoCorrectionOrNull.mWord : typedWord;
+        final String stringToCommit = (effectiveAutoCorrection != null) ? effectiveAutoCorrection.mWord : typedWord;
         if (stringToCommit != null) {
             final boolean isBatchMode = mWordComposer.isBatchMode();
             commitChosenWord(settingsValues, stringToCommit, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
